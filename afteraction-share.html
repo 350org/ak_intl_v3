@@ -276,7 +276,7 @@ Custom template for same-page post-AJAX submit share ask.
 				var getShareURL = '/share/link?type=ot&action_id={{action.id}}&short=1&page_name={{page.name}}';
 				var actionID = currShareURL.searchParams.get('action_id');
 				{% if page.custom_fields.after_action_next_step == "flow" %}
-					ak_track('thanksflow_share_wa');
+					ak_track('thanksflow_share_wa', { step: 'share' });
 				{% endif %}
 				if (actionID) {
 					getShareURL = '/share/link?type=ot&short=1&page_name={{page.name}}&source=share-ak-thanksflow-wa' + '&action_id=' + actionID;
@@ -356,6 +356,8 @@ Custom template for same-page post-AJAX submit share ask.
 <script type="text/javascript" justification="initialize AK form">
 	actionkit.forms.contextRoot = '/context/';
 	actionkit.forms.initForm('act-donate');
+	// Flow tracking: tag flow events on this page with the action page name.
+	window.akTrackDefaults = { page_name: '{{ page.name }}' };
 </script>
 <script type="text/javascript" justification="custom UI" src="https://dbqvwi2zcv14h.cloudfront.net/ak/afteraction-flow-shared.js"></script>
 {% endif %}
@@ -564,7 +566,8 @@ jQuery(document).ready(function($){
 				var linkButton = e.target;
 				initialShareURL += `&action_id=${actionID}&akid=${akid}`;
 				{% if page.custom_fields.after_action_next_step == "flow" %}
-				ak_track('thanksflow_share_copylink');
+				initialShareURL += '&source=share-ak-thanksflow-copylink';
+				ak_track('thanksflow_share_copylink', { step: 'share' });
 				if (!actionID && !akid) {
 					navigator.clipboard.writeText(window.location.href);
 					return;
@@ -689,10 +692,11 @@ jQuery(document).ready(function($){
 					$('#afteraction-flow-share #ak-donate-step-1').prop('checked', true);
 					show_share_tick();
 					afteractionFlowShare.show();
-					ak_track('thanksflow_step1_nonfundraising', { view_id: 'thanksflow_step1_nonfundraising' });
+					ak_track('thanksflow_step1_nonfundraising', { view_id: 'thanksflow_step1_nonfundraising', step: 'nonfundraising_ask' });
 					actionLead.hide();
 				} else {
-					ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask' });
+					// The donate ask view is counted on the donate page itself (donate.html),
+					// as a push here is often lost to the redirect.
 					const pageId = '{{ page.id }}';
 					const donateSourceCode = `aa_${pageId}_thanksflow`;
 					const pageName = '{{ page.name }}';

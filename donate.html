@@ -1765,23 +1765,6 @@
   });
   {% endif %}
 
-	{% if page.custom_fields.after_action_next_step == "flow" %}
-    $(function () {
-      $('.ak-submit-button').on('click', function(e) {
-        ak_track('thanksflow_donate_step3_submit');
-      });
-      $('.ak-amount-radio-button').on('click', function(e) {
-        var currency = getCurrencyCode();
-        var amount = e.target.value;
-        ak_track(`thanksflow_step1_donate_yes_${amount}_${currency}`);
-      });
-
-      $('#ak-other-amount-container').on('click', function() {
-        var currency = getCurrencyCode();
-        ak_track(`thanksflow_step1_donate_yes_other_${currency}`);
-      });
-    });
-  {% endif %}
 
 </script>
 
@@ -2177,6 +2160,17 @@
     var origPageName = searchParams.get('og_page_name');
     var origBgImage = '{{ action.custom_fields.original_bgimage }}';
 
+    // Flow tracking: tag every flow event on this page with the original action page,
+    // and count the donate ask here, where it is actually seen.
+    window.akTrackDefaults = { page_name: origPageName || '' };
+    ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask', step: 'donate_ask' });
+
+    // Give the tracking push a moment to send before leaving the page.
+    function trackThenGo(name, step, url) {
+      ak_track(name, { step: step });
+      setTimeout(function() { window.location.href = url; }, 300);
+    }
+
     if (origBgImage) {
       $('#action_original_bgimage').val(origBgImage);
     }
@@ -2191,12 +2185,18 @@
     $('#action_original_page_name').val(origPageName);
     $('#id_city').val(city);
 
+    FundraiseUp.on('checkoutOpen', function() {
+      ak_track('thanksflow_donate_checkout_open', { step: 'checkout_open' });
+    });
+
     FundraiseUp.on('checkoutClose', function(details) {
       var currentPageName = '{{ page.name }}';
       if (details.donation && details.donation.amount) {
-        window.location.href = `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&action_id=${actionID}&origBgImage=${origBgImage}`;
+        trackThenGo('thanksflow_donate_complete', 'donated',
+          `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&action_id=${actionID}&origBgImage=${origBgImage}`);
       } else {
-        window.location.href = `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&source=post-donation-share&action_id=${actionID}&origBgImage=${origBgImage}`;
+        trackThenGo('thanksflow_donate_checkout_closed', 'checkout_closed',
+          `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&source=post-donation-share&action_id=${actionID}&origBgImage=${origBgImage}`);
       }
     });
 
@@ -2222,9 +2222,9 @@
     });
 
     $('.cant-donate').on('click', function() {
-      ak_track('thanksflow_step1__donate_no');
       var currentPageName = '{{ page.name }}';
-      window.location.href = `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&source=post-donation-share&action_id=${actionID}&origBgImage=${origBgImage}`;
+      trackThenGo('thanksflow_step1__donate_no', 'donate_no',
+        `/cms/thanks/${currentPageName}/?og_page_name=${origPageName}&source=post-donation-share&action_id=${actionID}&origBgImage=${origBgImage}`);
     });
 
     const step3Div = document.querySelector('.ak-donate-area-step-3.form-style-labelabove');

@@ -46,17 +46,16 @@
 		// Push an ak_track event to the GTM dataLayer; GTM sends it to GA4 as scrolling_signup.
 		// Also fires Simple Analytics. Pass gaParams to override the default { click_id: name }.
 		// Optional gaParams.step / gaParams.page_name (or window.akTrackDefaults, set on flow pages only)
-		// are added as ak_step / ak_page_name. Pages that don't set them push exactly what they did before.
+		// are sent as ak_step / ak_page_name. Both keys are always pushed (undefined when not set) so a value
+		// from an earlier push can't carry over in GTM's data layer; GA4 drops undefined parameters.
 		function ak_track(name, gaParams) {
 			var p = gaParams || {};
 			var d = window.akTrackDefaults || {};
 			var clickId = (p.click_id || p.view_id) ? p.click_id : name;
 			var evt = { event: 'ak_track', ak_event_name: 'scrolling_signup',
-			            ak_click_id: clickId, ak_view_id: p.view_id };
-			var step = p.step || d.step;
-			var pageName = p.page_name || d.page_name;
-			if (step) evt.ak_step = step;
-			if (pageName) evt.ak_page_name = pageName;
+			            ak_click_id: clickId, ak_view_id: p.view_id,
+			            ak_step: p.step || d.step || undefined,
+			            ak_page_name: p.page_name || d.page_name || undefined };
 			window.dataLayer = window.dataLayer || [];
 			dataLayer.push(evt);
 			if (typeof sa_event !== 'undefined') sa_event(name);

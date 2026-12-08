@@ -323,7 +323,9 @@
 			var origPageName = '{{ action.custom_fields.original_page_name }}';
 			var akid = currentUrl.searchParams.get('akid');
 
-			ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask' });
+			// Flow tracking: tag flow events on this page with the original action page.
+			// (The donate ask view is counted on the donate page, not here.)
+			window.akTrackDefaults = { page_name: origPageName || currentUrl.searchParams.get('og_page_name') || '' };
 
 			// Add action_id to Facebook share URL
 			const fbShareEl = $('#afteraction-flow-share .fb-share');
@@ -353,24 +355,13 @@
 				blueskyBtn.href += `&action_id=${actionID}&page=${origPageName}`;
 			}
 
+			// Bluesky tracking and opening are handled in afteraction-flow-share.html;
+			// this only updates the step tick, so a click isn't counted (or opened) twice.
 			$('.bluesky-share').on('click', function(e) {
-				e.preventDefault();
-				ak_track('thanksflow_share_bsk');
 				if (isPostDonate) {
 					$('#afteraction-flow-share #ak-donate-step-3').prop('checked', true);
 					show_share_tick();
 				}
-				var initialShareURL = e.target.href + '&source=share-ak-thanksflow-bsk';
-				$.ajax({
-					method: 'GET',
-					url: initialShareURL,
-				}).done(function(shareURL) {
-					var blueskyShareURL = `https://bsky.app/intent/compose?text=${shareURL}`;
-					window.open(blueskyShareURL);
-				}).fail(function() {
-					var blueskyShareURL = `https://bsky.app/intent/compose?text=${window.location.href}`;
-					window.open(blueskyShareURL);
-				});
 			});
 
 			$('.copy-link-share').on('click', function (e) {
@@ -385,7 +376,7 @@
 					return;
 				}
 				initialShareURL += `&action_id=${actionID}&page=${origPageName}&source=share-ak-thanksflow-copylink`;
-				ak_track('thanksflow_share_copylink');
+				ak_track('thanksflow_share_copylink', { step: 'share' });
 				$.ajax({
 					method: 'GET',
 					url: initialShareURL,
@@ -405,7 +396,7 @@
 				}
 				// Set Whatsapp Share URL based on response from API
 				var getShareURL = `/share/link?type=ot&short=1&source=share-ak-thanksflow-wa&action_id=${actionID}&page=${origPageName}`;
-				ak_track('thanksflow_share_wa');
+				ak_track('thanksflow_share_wa', { step: 'share' });
 				var newTab = window.open('', '_blank');
 				$.ajax({
 					method: 'GET',

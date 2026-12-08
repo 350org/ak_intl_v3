@@ -252,7 +252,7 @@
   jQuery(document).ready(function($){
     $('.email-share').on('click', function(e) {
       e.preventDefault();
-      ak_track('thanksflow_share_em');
+      ak_track('thanksflow_share_em', { step: 'share' });
       var mailtoURL = $(this).data('mailto');
       if (mailtoURL) {
         window.location.href = mailtoURL;
@@ -268,7 +268,7 @@
 
     $('.bluesky-share').on('click', function(e) {
       e.preventDefault();
-      ak_track('thanksflow_share_bsk');
+      ak_track('thanksflow_share_bsk', { step: 'share' });
       var initialShareURL = e.target.href + '&source=share-ak-thanksflow-bsk';
 			var newTab = window.open('', '_blank');
       $.ajax({
@@ -298,7 +298,7 @@
       show_share_tick();
       $('#afteraction-flow-share .share-container').hide();
       $('#afteraction-flow-share .post-share-container').show();
-      ak_track('thanksflow_other');
+      ak_track('thanksflow_other', { step: 'other' });
     });
 
     $('.more-campaigns').on('click', function(e) {
@@ -306,12 +306,12 @@
       show_share_tick();
 			$(`#afteraction-flow-share .ak-donate-step-3 input[name="ak-donate-step"]`).prop('checked', true);
       show_share_tick();
-      ak_track('thanksflow_more');
+      ak_track('thanksflow_more', { step: 'more' });
       window.open('{% filter ak_text:"flow_final_step_link" %}https://350.org/get-involved{% endfilter %}', "_blank");
     });
 
     $('.fb-share').on('click', function(e) {
-      ak_track('thanksflow_share_fb');
+      ak_track('thanksflow_share_fb', { step: 'share' });
       show_share_tick();
     });
   });

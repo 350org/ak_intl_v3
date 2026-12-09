@@ -386,10 +386,6 @@ jQuery(document).ready(function($){
 		var afteractionDonateAskContent = $('#afteraction-donate-ask-source').html();
 		var afteractionDonateContent = $('#afteraction-donate-source').html();
 
-		var afteractionFlowSlide = $('#afteraction-flow');
-		var actionLead = $('#action-lead');
-		var afteractionFlowShare = $('#afteraction-flow-share');
-
 		// get the setting of the after action next step variable
 		var afterActionNextStep = "{{ page.custom_fields.after_action_next_step }}";
 		var getInvolvedURL = "{% if page.custom_fields.getinvolved_url %}{{ page.custom_fields.getinvolved_url }}{% else %}https://350.org/science{% endif %}";
@@ -649,11 +645,6 @@ jQuery(document).ready(function($){
 					}
 				});
 			} else if (afterActionNextStep === 'flow') {
-				let country = $('#country').val();
-				if (!country) {
-					// case when form is embedded and country is not set
-					country = '{{ user.country }}';
-				}
 				const skipFundraising = '{{ page.custom_fields.after_action_skip_donate }}';
 				const fbShareEl = $('#afteraction-flow-share .fb-share');
 				const blueskyShareEl = $('#afteraction-flow-share .bluesky-share');
@@ -667,73 +658,15 @@ jQuery(document).ready(function($){
 				if (whatsappShareEl && whatsappShareEl.length > 0) {
 					whatsappShareEl[0].href += `?action_id=${actionID}&akid=${akid}`;
 				}
-				let firstName = '';
-				let dataToSend = null;
-				if ($('#id_name').val() && $('#id_name').val().split(' ').length > 0) {
-					const name = $('#id_name').val().split(' ');
-					firstName = name[0];
-					let lastName = null;
-					if (name.length > 1) {
-						lastName = name[1];
-					}
-					const email = $('#id_email').val();
-					const city = $('#id_city').val();
-					dataToSend = {
-						type: "signupForm",
-						firstName: firstName,
-						lastName: lastName,
-						email: email,
-						city: city,
-						actionID: actionID,
-						pageName: '{{ page.name }}'
-					};
-				}
 				if (skipFundraising === 'Y') {
-					$('#afteraction-flow-share #ak-donate-step-1').prop('checked', true);
-					show_share_tick();
-					afteractionFlowShare.show();
 					ak_track('thanksflow_step1_nonfundraising', { view_id: 'thanksflow_step1_nonfundraising', step: 'nonfundraising_ask' });
-					actionLead.hide();
-				} else {
-					// The donate ask view is counted on the donate page itself (donate.html),
-					// as a push here is often lost to the redirect.
-					const pageId = '{{ page.id }}';
-					const donateSourceCode = `aa_${pageId}_thanksflow`;
-					const pageName = '{{ page.name }}';
-					const pageBgColor = '{{page.custom_fields.page_background_color}}';
-					let donatePageEmbedURL = '{{ page.custom_fields.afteraction_donate_alternate_url }}';
-
-					if (!donatePageEmbedURL) {
-						if (pageBgColor === 'dkgray_opaque') {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in-grey';
-						} else if (pageBgColor === 'white_opaque') {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in-white';
-						} else {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in';
-						}
-					}
-					// Build with URL so the query string always starts with '?', even when
-					// this page was loaded without one, and values are encoded.
-					const donateURL = new URL(donatePageEmbedURL, window.location.origin);
-					new URLSearchParams(window.location.search).forEach(function(value, key) {
-						donateURL.searchParams.set(key, value);
-					});
-					donateURL.searchParams.set('source', donateSourceCode);
-					donateURL.searchParams.set('og_page_name', pageName);
-					if (actionID) {
-						donateURL.searchParams.set('action_id', actionID);
-					}
-					if (akid) {
-						donateURL.searchParams.set('akid', akid);
-					}
-					donateURL.searchParams.set('firstName', firstName);
-					window.location.href = donateURL.toString();
 				}
-				const iframe = document.getElementById("donate-iframe");
-				if (dataToSend && iframe) {
-					iframe.setAttribute("sandbox", "allow-scripts allow-top-navigation allow-same-origin allow-forms allow-popups");
-					iframe.contentWindow.postMessage(dataToSend);
-				}
+				// Run donate (FundraiseUp) and share on this page instead of redirecting
+				// to the donate page and then thanks.html. See afteraction-flow-share.html.
+				window.akFlow.start({
+					skipDonate: skipFundraising === 'Y',
+					order: '{{ page.custom_fields.after_action_flow_order }}'
+				});
 			}
 		}
 

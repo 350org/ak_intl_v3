@@ -351,12 +351,11 @@
 			// Add action_id to Bluesky URL
 			var blueskyBtns = $('.bluesky-share');
 			for (var i = 0; i < blueskyBtns.length; i++) {
-				var blueskyBtn = blueskyBtns[0];
-				blueskyBtn.href += `&action_id=${actionID}&page=${origPageName}`;
+				blueskyBtns[i].href += `&action_id=${actionID}&page=${origPageName}`;
 			}
 
-			// Bluesky tracking and opening are handled in afteraction-flow-share.html;
-			// this only updates the step tick, so a click isn't counted (or opened) twice.
+			// afteraction-flow-share.html opens the type=bl share link and tracks the
+			// click; here we only tick the share step.
 			$('.bluesky-share').on('click', function(e) {
 				if (isPostDonate) {
 					$('#afteraction-flow-share #ak-donate-step-3').prop('checked', true);

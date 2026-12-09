@@ -112,6 +112,15 @@ Custom template for same-page post-AJAX submit share ask.
 
 {% if page.custom_fields.after_action_next_step == "flow" %}
 {% include "./afteraction-flow-share.html" %}
+{% comment %}
+The campaign's share text, read by the flow's Email button
+(afteraction-flow-share.html). Only action pages render it: on thanks.html the
+page is the donate page, whose share text is not the campaign's.
+{% endcomment %}
+<div id="afteraction-flow-share-text" hidden aria-hidden="true">
+	<span data-share="message">{% if page.custom_fields.share_whatsapp_message %}{{ page.custom_fields.share_whatsapp_message }}{% else %}{{ page.followup.share_title_value }}{% endif %}</span>
+	<span data-share="email-subject">{% if page.followup.taf_subject %}{% include_tmpl page.followup.taf_subject escaped %}{% else %}{{ page.followup.share_title_value }}{% endif %}</span>
+</div>
 {% endif %}
 
 <div id="afteraction-progress-meter" aria-hidden="true" class="section text-small text-strong width-wide text-center padding-tiny bg-dkgray-trans" style="display:none;position:fixed;top:0;left:0;width:100%;z-index:10;">
@@ -286,7 +295,7 @@ Custom template for same-page post-AJAX submit share ask.
 					method: 'GET',
 					url: getShareURL,
 				}).done(function(shareURL) {
-					var newURL = 'https://api.whatsapp.com/send?text=' + whatsappMsg + shareURL;
+					var newURL = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(whatsappMsg + shareURL);
 					$(e.target).attr('href', newURL);
 					newTab.location.href = newURL;
 					if (newTab) {
@@ -294,7 +303,7 @@ Custom template for same-page post-AJAX submit share ask.
 					}
 					show_share_tick();
 				}).fail(function () {
-					var whatsappShareURL = 'https://api.whatsapp.com/send?text=' + whatsappMsg + window.location.href;
+					var whatsappShareURL = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(whatsappMsg + window.location.href);
 					newTab.location.href = whatsappShareURL;
 					if (newTab) {
 						newTab.focus();

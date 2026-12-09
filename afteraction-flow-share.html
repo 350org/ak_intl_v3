@@ -142,7 +142,7 @@
 						<span class="text-small">Whatsapp</span>
 					</div>
 					<div class="afteraction-bluesky-share-intro afteraction-share-option-intro margin-bottom-medium">
-						<a class="afteraction-share-bluesky bluesky-share button-icon bg-bluesky-color bg-bluesky-icon button-share-bluesky" href="/share/link?type=ot&bluesky=true&short=1">
+						<a class="afteraction-share-bluesky bluesky-share button-icon bg-bluesky-color bg-bluesky-icon button-share-bluesky" href="/share/link?type=bl&short=1&source=share-ak-thanksflow-bsk">
 						</a>
 						<span class="text-small">Bluesky</span>
 					</div>
@@ -419,10 +419,21 @@
 </style>
 
 <script>
+  // The campaign's share text (#afteraction-flow-share-text), rendered by
+  // afteraction-share.html on action pages. thanks.html has none, so its shares
+  // stay link-only.
+  function campaignShareText(key) {
+    return jQuery.trim(jQuery('#afteraction-flow-share-text [data-share="' + key + '"]').text());
+  }
+
   // Email share opens mailto: in the same tab. A new tab (window.open) leaves a blank
   // tab behind, and on iOS Safari makes the mail app wait behind an "Open in…?" prompt.
   function emailShareMailto(shareURL) {
-    return 'mailto:?body=' + encodeURIComponent(shareURL);
+    var subject = campaignShareText('email-subject');
+    var message = campaignShareText('message');
+    var body = message ? message + '\n\n' + shareURL : shareURL;
+    return 'mailto:?' + (subject ? 'subject=' + encodeURIComponent(subject) + '&' : '') +
+      'body=' + encodeURIComponent(body);
   }
 
   function fetchEmailShareURL(link) {
@@ -680,21 +691,13 @@
       });
     });
 
+    // type=bl share link: ActionKit records a Bluesky share and redirects to
+    // Bluesky's composer with the page's share text (tweet= param, Twitter
+    // message, bluesky_text / tweet_text / twitter_text fields, else page title).
     $('.bluesky-share').on('click', function(e) {
       e.preventDefault();
       ak_track('thanksflow_share_bsk', { step: 'share' });
-      var initialShareURL = e.target.href + '&source=share-ak-thanksflow-bsk';
-			var newTab = window.open('', '_blank');
-      $.ajax({
-        method: 'GET',
-        url: initialShareURL,
-      }).done(function(shareURL) {
-        var blueskyShareURL = `https://bsky.app/intent/compose?text=${shareURL}`;
-        newTab.location.href = blueskyShareURL;
-      }).fail(function() {
-        var blueskyShareURL = `https://bsky.app/intent/compose?text=${window.location.href}`;
-        newTab.location.href = blueskyShareURL;
-      });
+      window.open(this.href, '_blank');
     });
 
     // The three handlers below are for thanks.html; window.akFlow handles these

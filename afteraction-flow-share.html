@@ -107,6 +107,11 @@
 					<span class="afteraction-share-title-donated {{ page.custom_fields.page_title_style }}" style="display: none;">
 						{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}
 					</span>
+					<span class="afteraction-share-title-donated-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% filter ak_text:"flow_share_step_thanks_donating_name" %}
+						Thanks for your donation, <span class="actionFirstName"></span>!
+						{% endfilter %}
+					</span>
 				</h2>
 				<div class="afteraction-share-ask-text margin-bottom-huge">
 					{% if page.custom_fields.after_action_flow_share_ask_intro_text %}
@@ -530,7 +535,8 @@
     }
 
     function enterShare() {
-      $root.find('.afteraction-share-title-donated').toggle(donated);
+      $root.find('.afteraction-share-title-donated-named').toggle(donated && !!firstName);
+      $root.find('.afteraction-share-title-donated').toggle(donated && !firstName);
       $root.find('.afteraction-share-title-named').toggle(!donated && !!firstName);
       $root.find('.afteraction-share-title').toggle(!donated && !firstName);
     }
@@ -641,7 +647,8 @@
       $root.find('.ak-donate-step-3').toggleClass('hidden', stages.length < 2);
       $root.find('.ak-donate-menu').toggleClass('tall', stages.length > 1);
       firstName = $.trim(options.firstName || '');
-      $root.find('.flow-donate-title-named .actionFirstName, .afteraction-share-title-named .actionFirstName').text(firstName);
+      $root.find('.flow-donate-title-named, .afteraction-share-title-named, .afteraction-share-title-donated-named')
+        .find('.actionFirstName').text(firstName);
       $root.find('.flow-donate-title-named').toggle(!!firstName);
       $root.find('.flow-donate-title').toggle(!firstName);
       bindEvents();

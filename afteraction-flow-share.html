@@ -35,9 +35,21 @@
 							{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
 								{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
 							{% else %}
-								{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
-								Thanks for taking action, <span class="actionFirstName">friend</span>!
-								{% endfilter %}
+								{% comment %}
+								window.akFlow shows the named title when the signer's first name
+								is known, else the plain one. They are separate ak_text keys so
+								the plain text never has to carry a placeholder name ("friend").
+								{% endcomment %}
+								<span class="flow-donate-title-named" style="display: none;">
+									{% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
+									Thanks for taking action, <span class="actionFirstName"></span>!
+									{% endfilter %}
+								</span>
+								<span class="flow-donate-title">
+									{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
+									Thanks for taking action!
+									{% endfilter %}
+								</span>
 							{% endif %}
 						</span>
 					</h2>
@@ -78,11 +90,20 @@
 				<p id="action-pretitle" class="text-font-secondary"><span
 					class="highlight bg-dkgray-trans">{% filter ak_text:"flow_share_step_pre_header" %}Complete your support{% endfilter %}</span></p>
 				<h2 id="action-title" class="title3 text-style-title3">
+					{% comment %}
+					Plain title, shown by thanks.html and by window.akFlow when no name is
+					known. The named one is shown only by window.akFlow, like the donate step.
+					{% endcomment %}
 					<span class="afteraction-share-title {{ page.custom_fields.page_title_style }}">
 						{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
-						Thanks for taking action, <span class="actionFirstName">friend</span>!
+						Thanks for taking action!
 						{% endfilter %}
           </span>
+					<span class="afteraction-share-title-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
+						Thanks for taking action, <span class="actionFirstName"></span>!
+						{% endfilter %}
+					</span>
 					<span class="afteraction-share-title-donated {{ page.custom_fields.page_title_style }}" style="display: none;">
 						{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}
 					</span>
@@ -429,7 +450,7 @@
    */
   window.akFlow = (function($) {
     // Same campaign choice as donate.html: by the `r` query param.
-    var FU_CAMPAIGNS = { US: '#XAGBJVUV', CA: '#XAGBJVUV', NL: '#XECUGTAF' };
+    var FU_CAMPAIGNS = { US: '#XJNQAKPC', CA: '#XBCZJDTJ' };
     var FU_DEFAULT_CAMPAIGN = '#XAGBJVUV';
     // Pause after a share click before moving on to the donate step, so the
     // "Link Copied!" label or the share window is seen first.
@@ -442,6 +463,7 @@
     var furthest = -1;
     var completed = {};
     var donated = false;
+    var firstName = '';   // signer's first name, for the donate and share titles
     var fuMounted = false;
     var donateAskTracked = false;
     var advanceTimer = null;
@@ -508,8 +530,9 @@
     }
 
     function enterShare() {
-      $root.find('.afteraction-share-title').toggle(!donated);
       $root.find('.afteraction-share-title-donated').toggle(donated);
+      $root.find('.afteraction-share-title-named').toggle(!donated && !!firstName);
+      $root.find('.afteraction-share-title').toggle(!donated && !firstName);
     }
 
     function goTo(index) {
@@ -617,6 +640,10 @@
       }
       $root.find('.ak-donate-step-3').toggleClass('hidden', stages.length < 2);
       $root.find('.ak-donate-menu').toggleClass('tall', stages.length > 1);
+      firstName = $.trim(options.firstName || '');
+      $root.find('.flow-donate-title-named .actionFirstName, .afteraction-share-title-named .actionFirstName').text(firstName);
+      $root.find('.flow-donate-title-named').toggle(!!firstName);
+      $root.find('.flow-donate-title').toggle(!firstName);
       bindEvents();
       $('#action-lead').hide();
       $root.show();

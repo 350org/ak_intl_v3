@@ -419,8 +419,15 @@
             <span class="{{ page.custom_fields.page_title_style }}">
               {% if page.custom_fields.flow_donate_step_thanks_taking_action %}
               {% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+              {% elif user.first_name %}
+              {% comment %}The script below fills .actionFirstName with the name.{% endcomment %}
+              {% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
+              Thanks for taking action, <span class="actionFirstName"></span>!
+              {% endfilter %}
               {% else %}
-              Thanks for taking action, <span class="actionFirstName">friend</span>!
+              {% filter ak_text:"flow_donate_step_thanks_taking_action" %}
+              Thanks for taking action!
+              {% endfilter %}
               {% endif %}
             </span>
           {% else %}
@@ -990,7 +997,7 @@
                   {% if page.custom_fields.after_action_next_step == "flow" %}
                   <div class="cant-donate-container">
                     <p class="text-center cant-donate">
-                      I can't donate right now >
+                      {% if page.custom_fields.flow_donate_step_cant_donate %}{{ page.custom_fields.flow_donate_step_cant_donate }}{% else %}{% filter ak_text:"flow_donate_step_cant_donate" %}I can't donate right now{% endfilter %}{% endif %} &gt;
                     </p>
                   </div>
                   {% endif %}

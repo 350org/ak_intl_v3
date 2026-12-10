@@ -82,87 +82,119 @@
 						</div>
 					</div>
 					<p class="text-center margin-top-small">
-						<a href="#" class="cant-donate">{% filter ak_text:"flow_donate_step_cant_donate" %}I can't donate right now{% endfilter %} &gt;</a>
+						<a href="#" class="cant-donate">{% if page.custom_fields.flow_donate_step_cant_donate %}{{ page.custom_fields.flow_donate_step_cant_donate }}{% else %}{% filter ak_text:"flow_donate_step_cant_donate" %}I can't donate right now{% endfilter %}{% endif %} &gt;</a>
 					</p>
 				</div>
 			</div>
 			<div class="share-container">
 				<p id="action-pretitle" class="text-font-secondary"><span
-					class="highlight bg-dkgray-trans">{% filter ak_text:"flow_share_step_pre_header" %}Complete your support{% endfilter %}</span></p>
+					class="highlight bg-dkgray-trans">{% if page.custom_fields.flow_share_step_pre_header %}{{ page.custom_fields.flow_share_step_pre_header }}{% else %}{% filter ak_text:"flow_share_step_pre_header" %}Complete your support{% endfilter %}{% endif %}</span></p>
 				<h2 id="action-title" class="title3 text-style-title3">
 					{% comment %}
 					Plain title, shown by thanks.html and by window.akFlow when no name is
 					known. The named one is shown only by window.akFlow, like the donate step.
+					A page field replaces both the plain and the named title, as on the donate
+					step; the same for the two "donated" titles.
 					{% endcomment %}
 					<span class="afteraction-share-title {{ page.custom_fields.page_title_style }}">
+						{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% else %}
 						{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
 						Thanks for taking action!
 						{% endfilter %}
+						{% endif %}
           </span>
 					<span class="afteraction-share-title-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% else %}
 						{% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
 						Thanks for taking action, <span class="actionFirstName"></span>!
 						{% endfilter %}
+						{% endif %}
 					</span>
 					<span class="afteraction-share-title-donated {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_share_step_thanks_donating %}
+						{% include_tmpl page.custom_fields.flow_share_step_thanks_donating %}
+						{% else %}
 						{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}
+						{% endif %}
 					</span>
 					<span class="afteraction-share-title-donated-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_share_step_thanks_donating %}
+						{% include_tmpl page.custom_fields.flow_share_step_thanks_donating %}
+						{% else %}
 						{% filter ak_text:"flow_share_step_thanks_donating_name" %}
 						Thanks for your donation, <span class="actionFirstName"></span>!
 						{% endfilter %}
+						{% endif %}
 					</span>
 				</h2>
 				<div class="afteraction-share-ask-text margin-bottom-huge">
 					{% if page.custom_fields.after_action_flow_share_ask_intro_text %}
-						{% filter ak_text:"after_action_flow_share_ask_intro_text" %}
-						<p>There's more you can do to help this campaign succeed.</p>
-						<p> Sharing this page will help us reach the necessary people to win this fight.</p>
-						<p class="text-bold"> Can you share this action with at least one person?</p>
-						{% endfilter %}
+						{% include_tmpl page.custom_fields.after_action_flow_share_ask_intro_text %}
 					{% else %}
 						<p>{% filter ak_text:"afteraction_share_ask" %}Will you share this to get more people involved?{% endfilter %}</p>
 					{% endif %}
 				</div>
 				<a href='/share/link?type=ot&short=1' class="bg-orange copy-link-share copy-link button button-large refresh">{% filter ak_text:"general_share_link_copy_button" %}Copy Link{% endfilter %}</a>
+				{% comment %}
+				Label the copy-link handlers (afteraction-share.html, thanks.html) set after
+				copying. Kept in markup, not inlined in their JS strings, so a translation
+				with quotes can't break the script.
+				{% endcomment %}
+				<span class="copy-link-copied-text" hidden>{% filter ak_text:"general_share_link_copied" %}Link Copied!{% endfilter %}</span>
 				<div class="share-buttons-container margin-top-large">
 					<div class="afteraction-facebook-share-intro afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button fb-share button-icon bg-facebook-color bg-facebook-icon button-share-facebook" href="/share/link?type=fb&short=1&source=share-ak-thanksflow-fb">
 						</a>
-						<span class="text-small">Facebook</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_facebook_label" %}Facebook{% endfilter %}</span>
 					</div>
 					<div class="afteraction-email-share-intro afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button email-share button-icon bg-email-color bg-email-icon button-share-email" href="/share/link?type=ot&short=1">
 						</a>
-						<span class="text-small">Email</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_email_label" %}Email{% endfilter %}</span>
 					</div>
 					<div class="afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button whatsapp-share button-icon bg-whatsapp-color bg-whatsapp-icon" href="{{ page.canonical_url }}">
 						</a>
-						<span class="text-small">Whatsapp</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_whatsapp_label" %}Whatsapp{% endfilter %}</span>
 					</div>
 					<div class="afteraction-bluesky-share-intro afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-bluesky bluesky-share button-icon bg-bluesky-color bg-bluesky-icon button-share-bluesky" href="/share/link?type=bl&short=1&source=share-ak-thanksflow-bsk">
 						</a>
-						<span class="text-small">Bluesky</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_bluesky_label" %}Bluesky{% endfilter %}</span>
 					</div>
 				</div>
-				<a class="find-ways-action" href="#">{% filter ak_text:"flow_share_step_intro_share_ask" %}Find more ways to take action{% endfilter %} ></a>
+				<a class="find-ways-action" href="#">{% if page.custom_fields.flow_share_step_intro_share_ask %}{{ page.custom_fields.flow_share_step_intro_share_ask }}{% else %}{% filter ak_text:"flow_share_step_intro_share_ask" %}Find more ways to take action{% endfilter %}{% endif %} ></a>
 			</div>
 			<div class="post-share-container" style="display: none;">
         <p id="action-pretitle" class="text-font-secondary">
 					<span class="highlight bg-dkgray-trans">
+						{% if page.custom_fields.flow_final_step_pre_header %}
+						{{ page.custom_fields.flow_final_step_pre_header }}
+						{% else %}
 						{% filter ak_text:"flow_final_step_pre_header" %}Thank you for your support!{% endfilter %}
+						{% endif %}
 					</span>
 				</p>
 				<h2 id="action-title" class="title3 text-style-title3">
 					<span class="{{ page.custom_fields.page_title_style }}">
+						{% if page.custom_fields.flow_final_step_header %}
+						{{ page.custom_fields.flow_final_step_header }}
+						{% else %}
 						{% filter ak_text:"flow_final_step_header" %}Find more ways to get involved.{% endfilter %}
+						{% endif %}
 					</span>
 				</h2>
+				{% if page.custom_fields.flow_final_step_paragraph_text %}
 				{% include_tmpl page.custom_fields.flow_final_step_paragraph_text %}
+				{% else %}
+				<p>{% filter ak_text:"flow_final_step_paragraph_text" %}You've proven you're one of our top supporters - check out some of our other campaigns below!{% endfilter %}</p>
+				{% endif %}
 				<a href='#' class="bg-orange more-campaigns button button-large">
-					{% filter ak_text:"flow_final_step_button_text" %}More Campaigns{% endfilter %} >
+					{% if page.custom_fields.flow_final_step_button_text %}{{ page.custom_fields.flow_final_step_button_text }}{% else %}{% filter ak_text:"flow_final_step_button_text" %}More Campaigns{% endfilter %}{% endif %} >
 				</a>
 			</div>
 		</div>
@@ -729,7 +761,7 @@
 			$(`#afteraction-flow-share .ak-donate-step-3 input[name="ak-donate-step"]`).prop('checked', true);
       show_share_tick();
       ak_track('thanksflow_more', { step: 'more' });
-      window.open('{% filter ak_text:"flow_final_step_link" %}https://350.org/get-involved{% endfilter %}', "_blank");
+      window.open('{% if page.custom_fields.flow_final_step_link %}{{ page.custom_fields.flow_final_step_link|escapejs }}{% else %}{% filter ak_text:"flow_final_step_link" %}https://350.org/get-involved{% endfilter %}{% endif %}', "_blank");
     });
 
     $('.fb-share').on('click', function(e) {

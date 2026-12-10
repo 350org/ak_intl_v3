@@ -11,7 +11,13 @@ Custom template for same-page post-AJAX submit share ask.
 {% load actionkit_tags %}
 
 {% if page.custom_fields.after_action_next_step != "page-redirect" %}
-	{% if page.lang.iso_code = "en" %}
+	{% comment %}
+	English pages get every after-action option. Other languages get only the
+	translated "flow" (ak_text): the old same-page flow (scroll-share /
+	scroll-donate) isn't translated, so those settings, and any other value, keep
+	falling back to the thank-you page or redirect on non-English pages.
+	{% endcomment %}
+	{% if page.lang.iso_code == "en" or page.custom_fields.after_action_next_step == "flow" %}
 
 <style>
 .button.refresh {
@@ -587,7 +593,8 @@ jQuery(document).ready(function($){
 					url: initialShareURL,
 				}).done(function(shareURL) {
 					navigator.clipboard.writeText(shareURL);
-					linkButton.text = 'Link Copied!';
+					// Translated label from afteraction-flow-share.html; the old flow has none.
+					linkButton.text = $.trim($('.copy-link-copied-text').first().text()) || 'Link Copied!';
 				}).fail(function() {
 					navigator.clipboard.writeText(window.location.href);
 				});

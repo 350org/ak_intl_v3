@@ -310,7 +310,10 @@
 				$('.ak-donate-step-3').addClass('active-step');
 				$('.ak-donate-menu').addClass('tall');
 				$('.ak-donate-step-3').removeClass('hidden');
-				$('.afteraction-share-title').text('{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}');
+				// Swap to the "donated" title from afteraction-flow-share.html, which
+				// checks the flow_share_step_thanks_donating page field, then ak_text.
+				$('.afteraction-share-title').hide();
+				$('.afteraction-share-title-donated').show();
 				$('#afteraction-flow-share').show();
 			} else {
 				// Render share ask without editing title
@@ -381,7 +384,8 @@
 					url: initialShareURL,
 				}).done(function(shareURL) {
 					navigator.clipboard.writeText(shareURL);
-					linkButton.text = 'Link Copied!';
+					// Translated label from afteraction-flow-share.html.
+					linkButton.text = $.trim($('.copy-link-copied-text').first().text()) || 'Link Copied!';
 				}).fail(function() {
 					navigator.clipboard.writeText(window.location.href);
 				});

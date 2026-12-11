@@ -573,7 +573,7 @@
       mountFundraiseUp();
       if (!donateAskTracked) {
         donateAskTracked = true;
-        ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask' });
+        ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask', step: 'donate_ask' });
       }
     }
 
@@ -624,13 +624,13 @@
     function bindEvents() {
       $root.on('click.akFlow', '.cant-donate', function(e) {
         e.preventDefault();
-        ak_track('thanksflow_step1__donate_no');
+        ak_track('thanksflow_step1__donate_no', { step: 'donate_no' });
         next();
       });
 
       $root.on('click.akFlow', '.find-ways-action', function(e) {
         e.preventDefault();
-        ak_track('thanksflow_other');
+        ak_track('thanksflow_other', { step: 'other' });
         next();
       });
 
@@ -657,7 +657,13 @@
         }
       });
 
+      // Checkout events, named and stepped as on the old flow donate page (#577).
       if (window.FundraiseUp && typeof window.FundraiseUp.on === 'function') {
+        window.FundraiseUp.on('checkoutOpen', function() {
+          if (stages[current] === 'donate') {
+            ak_track('thanksflow_donate_checkout_open', { step: 'checkout_open' });
+          }
+        });
         window.FundraiseUp.on('checkoutClose', function(details) {
           if (stages[current] !== 'donate') {
             return;
@@ -665,7 +671,9 @@
           if (details && details.donation && details.donation.amount) {
             donated = true;
             completed.donate = true;
-            ak_track('thanksflow_donate_complete');
+            ak_track('thanksflow_donate_complete', { step: 'donated' });
+          } else {
+            ak_track('thanksflow_donate_checkout_closed', { step: 'checkout_closed' });
           }
           // As on the old donate page: closing checkout without donating counts
           // as "not now" and moves on.

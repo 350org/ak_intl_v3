@@ -11,7 +11,13 @@ Custom template for same-page post-AJAX submit share ask.
 {% load actionkit_tags %}
 
 {% if page.custom_fields.after_action_next_step != "page-redirect" %}
-	{% if page.lang.iso_code = "en" %}
+	{% comment %}
+	English pages get every after-action option. Other languages get only the
+	translated "flow" (ak_text): the old same-page flow (scroll-share /
+	scroll-donate) isn't translated, so those settings, and any other value, keep
+	falling back to the thank-you page or redirect on non-English pages.
+	{% endcomment %}
+	{% if page.lang.iso_code == "en" or page.custom_fields.after_action_next_step == "flow" %}
 
 <style>
 .button.refresh {
@@ -112,6 +118,15 @@ Custom template for same-page post-AJAX submit share ask.
 
 {% if page.custom_fields.after_action_next_step == "flow" %}
 {% include "./afteraction-flow-share.html" %}
+{% comment %}
+The campaign's share text, read by the flow's Email button
+(afteraction-flow-share.html). Only action pages render it: on thanks.html the
+page is the donate page, whose share text is not the campaign's.
+{% endcomment %}
+<div id="afteraction-flow-share-text" hidden aria-hidden="true">
+	<span data-share="message">{% if page.custom_fields.share_whatsapp_message %}{{ page.custom_fields.share_whatsapp_message }}{% else %}{{ page.followup.share_title_value }}{% endif %}</span>
+	<span data-share="email-subject">{% if page.followup.taf_subject %}{% include_tmpl page.followup.taf_subject escaped %}{% else %}{{ page.followup.share_title_value }}{% endif %}</span>
+</div>
 {% endif %}
 
 <div id="afteraction-progress-meter" aria-hidden="true" class="section text-small text-strong width-wide text-center padding-tiny bg-dkgray-trans" style="display:none;position:fixed;top:0;left:0;width:100%;z-index:10;">
@@ -286,7 +301,7 @@ Custom template for same-page post-AJAX submit share ask.
 					method: 'GET',
 					url: getShareURL,
 				}).done(function(shareURL) {
-					var newURL = 'https://api.whatsapp.com/send?text=' + whatsappMsg + shareURL;
+					var newURL = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(whatsappMsg + shareURL);
 					$(e.target).attr('href', newURL);
 					newTab.location.href = newURL;
 					if (newTab) {
@@ -294,7 +309,7 @@ Custom template for same-page post-AJAX submit share ask.
 					}
 					show_share_tick();
 				}).fail(function () {
-					var whatsappShareURL = 'https://api.whatsapp.com/send?text=' + whatsappMsg + window.location.href;
+					var whatsappShareURL = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(whatsappMsg + window.location.href);
 					newTab.location.href = whatsappShareURL;
 					if (newTab) {
 						newTab.focus();
@@ -385,10 +400,6 @@ jQuery(document).ready(function($){
 		var afteractionDonateSlideInner = $('#afteraction-donate-inner');
 		var afteractionDonateAskContent = $('#afteraction-donate-ask-source').html();
 		var afteractionDonateContent = $('#afteraction-donate-source').html();
-
-		var afteractionFlowSlide = $('#afteraction-flow');
-		var actionLead = $('#action-lead');
-		var afteractionFlowShare = $('#afteraction-flow-share');
 
 		// get the setting of the after action next step variable
 		var afterActionNextStep = "{{ page.custom_fields.after_action_next_step }}";
@@ -532,8 +543,12 @@ jQuery(document).ready(function($){
 			// save country for currency feature (needed for country prefill issue - FA)
 			userCountry = $('#country').val();
 			var fullName = $('#id_name').val();
-			if (fullName) {
-				firstName = fullName.split(' ')[0];
+			if (!fullName && $('#known_user').is(':visible')) {
+				// Recognized (akid) users see "Hi {name}!" instead of the name field.
+				fullName = $('#known_user_name').first().text();
+			}
+			var firstName = $.trim(fullName || '').split(/\s+/)[0];
+			if (firstName) {
 				$('.actionFirstName').text(firstName);
 			}
 			// hide the loading wheel
@@ -578,7 +593,8 @@ jQuery(document).ready(function($){
 					url: initialShareURL,
 				}).done(function(shareURL) {
 					navigator.clipboard.writeText(shareURL);
-					linkButton.text = 'Link Copied!';
+					// Translated label from afteraction-flow-share.html; the old flow has none.
+					linkButton.text = $.trim($('.copy-link-copied-text').first().text()) || 'Link Copied!';
 				}).fail(function() {
 					navigator.clipboard.writeText(window.location.href);
 				});
@@ -649,11 +665,6 @@ jQuery(document).ready(function($){
 					}
 				});
 			} else if (afterActionNextStep === 'flow') {
-				let country = $('#country').val();
-				if (!country) {
-					// case when form is embedded and country is not set
-					country = '{{ user.country }}';
-				}
 				const skipFundraising = '{{ page.custom_fields.after_action_skip_donate }}';
 				const fbShareEl = $('#afteraction-flow-share .fb-share');
 				const blueskyShareEl = $('#afteraction-flow-share .bluesky-share');
@@ -667,73 +678,16 @@ jQuery(document).ready(function($){
 				if (whatsappShareEl && whatsappShareEl.length > 0) {
 					whatsappShareEl[0].href += `?action_id=${actionID}&akid=${akid}`;
 				}
-				let firstName = '';
-				let dataToSend = null;
-				if ($('#id_name').val() && $('#id_name').val().split(' ').length > 0) {
-					const name = $('#id_name').val().split(' ');
-					firstName = name[0];
-					let lastName = null;
-					if (name.length > 1) {
-						lastName = name[1];
-					}
-					const email = $('#id_email').val();
-					const city = $('#id_city').val();
-					dataToSend = {
-						type: "signupForm",
-						firstName: firstName,
-						lastName: lastName,
-						email: email,
-						city: city,
-						actionID: actionID,
-						pageName: '{{ page.name }}'
-					};
-				}
 				if (skipFundraising === 'Y') {
-					$('#afteraction-flow-share #ak-donate-step-1').prop('checked', true);
-					show_share_tick();
-					afteractionFlowShare.show();
 					ak_track('thanksflow_step1_nonfundraising', { view_id: 'thanksflow_step1_nonfundraising', step: 'nonfundraising_ask' });
-					actionLead.hide();
-				} else {
-					// The donate ask view is counted on the donate page itself (donate.html),
-					// as a push here is often lost to the redirect.
-					const pageId = '{{ page.id }}';
-					const donateSourceCode = `aa_${pageId}_thanksflow`;
-					const pageName = '{{ page.name }}';
-					const pageBgColor = '{{page.custom_fields.page_background_color}}';
-					let donatePageEmbedURL = '{{ page.custom_fields.afteraction_donate_alternate_url }}';
-
-					if (!donatePageEmbedURL) {
-						if (pageBgColor === 'dkgray_opaque') {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in-grey';
-						} else if (pageBgColor === 'white_opaque') {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in-white';
-						} else {
-							donatePageEmbedURL = 'https://act.350.org/donate/afteraction-thanks-and-chip-in';
-						}
-					}
-					// Build with URL so the query string always starts with '?', even when
-					// this page was loaded without one, and values are encoded.
-					const donateURL = new URL(donatePageEmbedURL, window.location.origin);
-					new URLSearchParams(window.location.search).forEach(function(value, key) {
-						donateURL.searchParams.set(key, value);
-					});
-					donateURL.searchParams.set('source', donateSourceCode);
-					donateURL.searchParams.set('og_page_name', pageName);
-					if (actionID) {
-						donateURL.searchParams.set('action_id', actionID);
-					}
-					if (akid) {
-						donateURL.searchParams.set('akid', akid);
-					}
-					donateURL.searchParams.set('firstName', firstName);
-					window.location.href = donateURL.toString();
 				}
-				const iframe = document.getElementById("donate-iframe");
-				if (dataToSend && iframe) {
-					iframe.setAttribute("sandbox", "allow-scripts allow-top-navigation allow-same-origin allow-forms allow-popups");
-					iframe.contentWindow.postMessage(dataToSend);
-				}
+				// Run donate (FundraiseUp) and share on this page instead of redirecting
+				// to the donate page and then thanks.html. See afteraction-flow-share.html.
+				window.akFlow.start({
+					skipDonate: skipFundraising === 'Y',
+					order: '{{ page.custom_fields.after_action_flow_order }}',
+					firstName: firstName
+				});
 			}
 		}
 

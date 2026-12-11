@@ -310,7 +310,10 @@
 				$('.ak-donate-step-3').addClass('active-step');
 				$('.ak-donate-menu').addClass('tall');
 				$('.ak-donate-step-3').removeClass('hidden');
-				$('.afteraction-share-title').text('{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}');
+				// Swap to the "donated" title from afteraction-flow-share.html, which
+				// checks the flow_share_step_thanks_donating page field, then ak_text.
+				$('.afteraction-share-title').hide();
+				$('.afteraction-share-title-donated').show();
 				$('#afteraction-flow-share').show();
 			} else {
 				// Render share ask without editing title
@@ -351,12 +354,11 @@
 			// Add action_id to Bluesky URL
 			var blueskyBtns = $('.bluesky-share');
 			for (var i = 0; i < blueskyBtns.length; i++) {
-				var blueskyBtn = blueskyBtns[0];
-				blueskyBtn.href += `&action_id=${actionID}&page=${origPageName}`;
+				blueskyBtns[i].href += `&action_id=${actionID}&page=${origPageName}`;
 			}
 
-			// Bluesky tracking and opening are handled in afteraction-flow-share.html;
-			// this only updates the step tick, so a click isn't counted (or opened) twice.
+			// afteraction-flow-share.html opens the type=bl share link and tracks the
+			// click; here we only tick the share step.
 			$('.bluesky-share').on('click', function(e) {
 				if (isPostDonate) {
 					$('#afteraction-flow-share #ak-donate-step-3').prop('checked', true);
@@ -382,7 +384,8 @@
 					url: initialShareURL,
 				}).done(function(shareURL) {
 					navigator.clipboard.writeText(shareURL);
-					linkButton.text = 'Link Copied!';
+					// Translated label from afteraction-flow-share.html.
+					linkButton.text = $.trim($('.copy-link-copied-text').first().text()) || 'Link Copied!';
 				}).fail(function() {
 					navigator.clipboard.writeText(window.location.href);
 				});

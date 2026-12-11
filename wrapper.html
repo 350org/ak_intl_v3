@@ -358,6 +358,25 @@
 	{% include_tmpl page.custom_fields.page_custom_header_code %}
 	{% endif %}
 
+	{% comment %}
+	The after-action flow embeds the FundraiseUp form on the action page, so on a
+	non-English page it should follow the page's language rather than the browser's.
+	FundraiseUp reads window._lang and wants its own codes (fr-FR, pt-BR, zh-CN, ko);
+	languages it doesn't support are left to the browser, as before. English pages
+	and every other page are untouched. The language must also be enabled in
+	FundraiseUp (Settings > Localization), or it falls back to the account default.
+	{% endcomment %}
+	{% if page.custom_fields.after_action_next_step == "flow" and page.lang.iso_code and page.lang.iso_code != "en" %}
+		{% with iso=page.lang.iso_code %}
+		{% if iso == "fr" %}<script>window._lang = 'fr-FR';</script>
+		{% elif iso == "pt" %}<script>window._lang = 'pt-BR';</script>
+		{% elif iso == "zh" %}<script>window._lang = 'zh-CN';</script>
+		{% elif iso == "kr" or iso == "ko" %}<script>window._lang = 'ko';</script>
+		{% elif iso in "ar,da,de,es,fi,he,hu,it,ja,nl,no,pl,ru,sv"|split:"," %}<script>window._lang = '{{ iso }}';</script>
+		{% endif %}
+		{% endwith %}
+	{% endif %}
+
 	<!-- FundraiseUp Base Code -->
 	<script>(function(w,d,s,n,a){if(!w[n]){var l='call,catch,on,once,set,then,track,openCheckout'
 	.split(','),i,o=function(n){return'function'==typeof n?o.l.push([arguments])&&o

@@ -1,4 +1,4 @@
-<div id="afteraction-flow-share" style="display: none; height: 100vh; width: 100%; position: absolute; top: 0; z-index: 11;">
+<div id="afteraction-flow-share" style="display: none; min-height: 100vh; width: 100%; position: absolute; top: 0; z-index: 11;">
 	<div class="section donate-lead action-lead title-section width-medium bg-{% if page.custom_fields.page_background_color %}{{ page.custom_fields.page_background_color }}{% else %}white{% endif %}{% if page.custom_fields.page_background_image %}-fade{% endif %}">
 		<div class="section-inner">
 			<div
@@ -23,66 +23,178 @@
 					<input type="radio" id="ak-donate-step-3" class="hidden" name="ak-donate-step" value="3">
 				</label>
     	</div>
+			{% comment %}
+			Donate step of the on-page flow (see window.akFlow below). The FundraiseUp
+			embedded form is injected only when this step is shown. thanks.html also
+			includes this file but never shows this panel.
+			{% endcomment %}
+			<div class="donate-container" style="display: none;">
+				<div class="donate-copy">
+					<h2 id="action-title" class="title3 text-style-title3">
+						<span class="{{ page.custom_fields.page_title_style }}">
+							{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
+								{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+							{% else %}
+								{% comment %}
+								window.akFlow shows the named title when the signer's first name
+								is known, else the plain one. They are separate ak_text keys so
+								the plain text never has to carry a placeholder name ("friend").
+								{% endcomment %}
+								<span class="flow-donate-title-named" style="display: none;">
+									{% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
+									Thanks for taking action, <span class="actionFirstName"></span>!
+									{% endfilter %}
+								</span>
+								<span class="flow-donate-title">
+									{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
+									Thanks for taking action!
+									{% endfilter %}
+								</span>
+							{% endif %}
+						</span>
+					</h2>
+					<div class="donate-ask-text text-large">
+						{% if page.custom_fields.flow_donate_step_ask_text %}
+							{% include_tmpl page.custom_fields.flow_donate_step_ask_text %}
+						{% else %}
+							<p>{% filter ak_text:"flow_donate_step_ask_text" %}Can we count on you to make a donation so we can continue building a global movement to take on the fossil fuel industry and their financial backers? If you can afford it, please chip in today!{% endfilter %}</p>
+						{% endif %}
+					</div>
+				</div>
+				<div class="donate-form">
+					<div class="fundraiseup-buttons">
+						<div class="fu-skeleton">
+							<div class="fu-skeleton-tabs">
+								<div class="fu-skeleton-tab fu-skeleton-tab--active"></div>
+								<div class="fu-skeleton-tab"></div>
+							</div>
+							<div class="fu-skeleton-heading"></div>
+							<div class="fu-skeleton-amounts">
+								<div class="fu-skeleton-amount"></div>
+								<div class="fu-skeleton-amount"></div>
+								<div class="fu-skeleton-amount"></div>
+								<div class="fu-skeleton-amount"></div>
+								<div class="fu-skeleton-amount"></div>
+								<div class="fu-skeleton-amount"></div>
+							</div>
+							<div class="fu-skeleton-input"></div>
+							<div class="fu-skeleton-cta"></div>
+						</div>
+					</div>
+					<p class="text-center margin-top-small">
+						<a href="#" class="cant-donate">{% if page.custom_fields.flow_donate_step_cant_donate %}{{ page.custom_fields.flow_donate_step_cant_donate }}{% else %}{% filter ak_text:"flow_donate_step_cant_donate" %}I can't donate right now{% endfilter %}{% endif %} &gt;</a>
+					</p>
+				</div>
+			</div>
 			<div class="share-container">
 				<p id="action-pretitle" class="text-font-secondary"><span
-					class="highlight bg-dkgray-trans">{% filter ak_text:"flow_share_step_pre_header" %}Complete your support{% endfilter %}</span></p>
+					class="highlight bg-dkgray-trans">{% if page.custom_fields.flow_share_step_pre_header %}{{ page.custom_fields.flow_share_step_pre_header }}{% else %}{% filter ak_text:"flow_share_step_pre_header" %}Complete your support{% endfilter %}{% endif %}</span></p>
 				<h2 id="action-title" class="title3 text-style-title3">
+					{% comment %}
+					Plain title, shown by thanks.html and by window.akFlow when no name is
+					known. The named one is shown only by window.akFlow, like the donate step.
+					A page field replaces both the plain and the named title, as on the donate
+					step; the same for the two "donated" titles.
+					{% endcomment %}
 					<span class="afteraction-share-title {{ page.custom_fields.page_title_style }}">
+						{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% else %}
 						{% filter ak_text:"flow_donate_step_thanks_taking_action" %}
-						Thanks for taking action, <span class="actionFirstName">friend</span>!
+						Thanks for taking action!
 						{% endfilter %}
+						{% endif %}
           </span>
+					<span class="afteraction-share-title-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% include_tmpl page.custom_fields.flow_donate_step_thanks_taking_action %}
+						{% else %}
+						{% filter ak_text:"flow_donate_step_thanks_taking_action_name" %}
+						Thanks for taking action, <span class="actionFirstName"></span>!
+						{% endfilter %}
+						{% endif %}
+					</span>
+					<span class="afteraction-share-title-donated {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_share_step_thanks_donating %}
+						{% include_tmpl page.custom_fields.flow_share_step_thanks_donating %}
+						{% else %}
+						{% filter ak_text:"flow_share_step_thanks_donating" %}Thanks for your donation!{% endfilter %}
+						{% endif %}
+					</span>
+					<span class="afteraction-share-title-donated-named {{ page.custom_fields.page_title_style }}" style="display: none;">
+						{% if page.custom_fields.flow_share_step_thanks_donating %}
+						{% include_tmpl page.custom_fields.flow_share_step_thanks_donating %}
+						{% else %}
+						{% filter ak_text:"flow_share_step_thanks_donating_name" %}
+						Thanks for your donation, <span class="actionFirstName"></span>!
+						{% endfilter %}
+						{% endif %}
+					</span>
 				</h2>
 				<div class="afteraction-share-ask-text margin-bottom-huge">
 					{% if page.custom_fields.after_action_flow_share_ask_intro_text %}
-						{% filter ak_text:"after_action_flow_share_ask_intro_text" %}
-						<p>There's more you can do to help this campaign succeed.</p>
-						<p> Sharing this page will help us reach the necessary people to win this fight.</p>
-						<p class="text-bold"> Can you share this action with at least one person?</p>
-						{% endfilter %}
+						{% include_tmpl page.custom_fields.after_action_flow_share_ask_intro_text %}
 					{% else %}
 						<p>{% filter ak_text:"afteraction_share_ask" %}Will you share this to get more people involved?{% endfilter %}</p>
 					{% endif %}
 				</div>
 				<a href='/share/link?type=ot&short=1' class="bg-orange copy-link-share copy-link button button-large refresh">{% filter ak_text:"general_share_link_copy_button" %}Copy Link{% endfilter %}</a>
+				{% comment %}
+				Label the copy-link handlers (afteraction-share.html, thanks.html) set after
+				copying. Kept in markup, not inlined in their JS strings, so a translation
+				with quotes can't break the script.
+				{% endcomment %}
+				<span class="copy-link-copied-text" hidden>{% filter ak_text:"general_share_link_copied" %}Link Copied!{% endfilter %}</span>
 				<div class="share-buttons-container margin-top-large">
 					<div class="afteraction-facebook-share-intro afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button fb-share button-icon bg-facebook-color bg-facebook-icon button-share-facebook" href="/share/link?type=fb&short=1&source=share-ak-thanksflow-fb">
 						</a>
-						<span class="text-small">Facebook</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_facebook_label" %}Facebook{% endfilter %}</span>
 					</div>
 					<div class="afteraction-email-share-intro afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button email-share button-icon bg-email-color bg-email-icon button-share-email" href="/share/link?type=ot&short=1">
 						</a>
-						<span class="text-small">Email</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_email_label" %}Email{% endfilter %}</span>
 					</div>
 					<div class="afteraction-share-option-intro margin-bottom-medium">
 						<a class="afteraction-share-button whatsapp-share button-icon bg-whatsapp-color bg-whatsapp-icon" href="{{ page.canonical_url }}">
 						</a>
-						<span class="text-small">Whatsapp</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_whatsapp_label" %}Whatsapp{% endfilter %}</span>
 					</div>
 					<div class="afteraction-bluesky-share-intro afteraction-share-option-intro margin-bottom-medium">
-						<a class="afteraction-share-bluesky bluesky-share button-icon bg-bluesky-color bg-bluesky-icon button-share-bluesky" href="/share/link?type=ot&bluesky=true&short=1">
+						<a class="afteraction-share-bluesky bluesky-share button-icon bg-bluesky-color bg-bluesky-icon button-share-bluesky" href="/share/link?type=bl&short=1&source=share-ak-thanksflow-bsk">
 						</a>
-						<span class="text-small">Bluesky</span>
+						<span class="text-small">{% filter ak_text:"flow_share_step_bluesky_label" %}Bluesky{% endfilter %}</span>
 					</div>
 				</div>
-				<a class="find-ways-action" href="#">{% filter ak_text:"flow_share_step_intro_share_ask" %}Find more ways to take action{% endfilter %} ></a>
+				<a class="find-ways-action" href="#">{% if page.custom_fields.flow_share_step_intro_share_ask %}{{ page.custom_fields.flow_share_step_intro_share_ask }}{% else %}{% filter ak_text:"flow_share_step_intro_share_ask" %}Find more ways to take action{% endfilter %}{% endif %} ></a>
 			</div>
 			<div class="post-share-container" style="display: none;">
         <p id="action-pretitle" class="text-font-secondary">
 					<span class="highlight bg-dkgray-trans">
+						{% if page.custom_fields.flow_final_step_pre_header %}
+						{{ page.custom_fields.flow_final_step_pre_header }}
+						{% else %}
 						{% filter ak_text:"flow_final_step_pre_header" %}Thank you for your support!{% endfilter %}
+						{% endif %}
 					</span>
 				</p>
 				<h2 id="action-title" class="title3 text-style-title3">
 					<span class="{{ page.custom_fields.page_title_style }}">
+						{% if page.custom_fields.flow_final_step_header %}
+						{{ page.custom_fields.flow_final_step_header }}
+						{% else %}
 						{% filter ak_text:"flow_final_step_header" %}Find more ways to get involved.{% endfilter %}
+						{% endif %}
 					</span>
 				</h2>
+				{% if page.custom_fields.flow_final_step_paragraph_text %}
 				{% include_tmpl page.custom_fields.flow_final_step_paragraph_text %}
+				{% else %}
+				<p>{% filter ak_text:"flow_final_step_paragraph_text" %}You've proven you're one of our top supporters - check out some of our other campaigns below!{% endfilter %}</p>
+				{% endif %}
 				<a href='#' class="bg-orange more-campaigns button button-large">
-					{% filter ak_text:"flow_final_step_button_text" %}More Campaigns{% endfilter %} >
+					{% if page.custom_fields.flow_final_step_button_text %}{{ page.custom_fields.flow_final_step_button_text }}{% else %}{% filter ak_text:"flow_final_step_button_text" %}More Campaigns{% endfilter %}{% endif %} >
 				</a>
 			</div>
 		</div>
@@ -217,18 +329,143 @@
 	padding: 1em;
 }
 
+/* Donate step */
+#afteraction-flow-share .donate-container {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 2em;
+}
+
+#afteraction-flow-share .donate-copy {
+	flex: 1 1 280px;
+	max-width: 520px;
+	padding: 0 24px;
+}
+
+#afteraction-flow-share .donate-form {
+	flex: 0 1 376px;
+	min-width: 286px;
+}
+
+#afteraction-flow-share .fundraiseup-buttons {
+	height: 416px;
+	width: 100%;
+	max-width: 376px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+#afteraction-flow-share .cant-donate {
+	text-decoration: none;
+	font-weight: bold;
+	color: inherit;
+	cursor: pointer;
+}
+
+@keyframes fu-shimmer {
+	0% { background-position: -400px 0; }
+	100% { background-position: 400px 0; }
+}
+
+#afteraction-flow-share .fu-skeleton {
+	height: 100%;
+	padding: 16px;
+	border: 1px solid #e5e7eb;
+	border-radius: 12px;
+	background: #fff;
+	box-sizing: border-box;
+}
+
+#afteraction-flow-share .fu-skeleton-tabs {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+#afteraction-flow-share .fu-skeleton-tab,
+#afteraction-flow-share .fu-skeleton-heading,
+#afteraction-flow-share .fu-skeleton-amount,
+#afteraction-flow-share .fu-skeleton-input {
+	background: linear-gradient(90deg, #e8e8e8 25%, #f5f5f5 50%, #e8e8e8 75%);
+	background-size: 800px 100%;
+	animation: fu-shimmer 1.4s infinite linear;
+}
+
+#afteraction-flow-share .fu-skeleton-tab {
+	flex: 1;
+	height: 38px;
+	border-radius: 8px;
+}
+
+#afteraction-flow-share .fu-skeleton-tab--active {
+	border: 2px solid #3b82f6;
+	background: linear-gradient(90deg, #dbeafe 25%, #eff6ff 50%, #dbeafe 75%);
+	background-size: 800px 100%;
+}
+
+#afteraction-flow-share .fu-skeleton-heading {
+	height: 18px;
+	width: 65%;
+	margin: 0 auto 20px;
+	border-radius: 4px;
+}
+
+#afteraction-flow-share .fu-skeleton-amounts {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+#afteraction-flow-share .fu-skeleton-amount {
+	height: 44px;
+	border-radius: 8px;
+	border: 1px solid #e5e7eb;
+}
+
+#afteraction-flow-share .fu-skeleton-input {
+	height: 52px;
+	border-radius: 8px;
+	margin-bottom: 16px;
+}
+
+#afteraction-flow-share .fu-skeleton-cta {
+	height: 52px;
+	border-radius: 9999px;
+	background: linear-gradient(90deg, #bfdbfe 25%, #dbeafe 50%, #bfdbfe 75%);
+	background-size: 800px 100%;
+	animation: fu-shimmer 1.4s infinite linear;
+}
+
 @media screen and (max-width:720px) {
 	#afteraction-flow-share .ak-donate-menu {
 		display: none;
+	}
+	#afteraction-flow-share .donate-copy {
+		padding: 0 16px;
 	}
 }
 </style>
 
 <script>
+  // The campaign's share text (#afteraction-flow-share-text), rendered by
+  // afteraction-share.html on action pages. thanks.html has none, so its shares
+  // stay link-only.
+  function campaignShareText(key) {
+    return jQuery.trim(jQuery('#afteraction-flow-share-text [data-share="' + key + '"]').text());
+  }
+
   // Email share opens mailto: in the same tab. A new tab (window.open) leaves a blank
   // tab behind, and on iOS Safari makes the mail app wait behind an "Open in…?" prompt.
   function emailShareMailto(shareURL) {
-    return 'mailto:?body=' + encodeURIComponent(shareURL);
+    var subject = campaignShareText('email-subject');
+    var message = campaignShareText('message');
+    var body = message ? message + '\n\n' + shareURL : shareURL;
+    return 'mailto:?' + (subject ? 'subject=' + encodeURIComponent(subject) + '&' : '') +
+      'body=' + encodeURIComponent(body);
   }
 
   function fetchEmailShareURL(link) {
@@ -249,6 +486,234 @@
     });
   };
 
+  /*
+   * On-page after-action flow, started by afteraction-share.html once the action
+   * form has been submitted. Step 1 (sign) is already done; the remaining stages
+   * run on this page, in order, without redirecting:
+   *   donate -> share  (default),  share -> donate  (after_action_flow_order = "share-donate"),
+   *   share only        (after_action_skip_donate = "Y"),
+   * then the "Find more ways to get involved" panel.
+   * thanks.html includes this file for the legacy donate-page redirect and does
+   * not start it, so its own handlers run there unchanged.
+   */
+  window.akFlow = (function($) {
+    // Same campaign choice as donate.html: by the `r` query param.
+    var FU_CAMPAIGNS = { US: '#XJNQAKPC', CA: '#XBCZJDTJ' };
+    var FU_DEFAULT_CAMPAIGN = '#XAGBJVUV';
+    // Pause after a share click before moving on to the donate step, so the
+    // "Link Copied!" label or the share window is seen first.
+    var ADVANCE_AFTER_SHARE_MS = 1500;
+
+    var $root = $();
+    var active = false;
+    var stages = [];      // remaining stages in order, e.g. ['donate', 'share']
+    var current = -1;     // index into stages; stages.length is the final panel
+    var furthest = -1;
+    var completed = {};
+    var donated = false;
+    var firstName = '';   // signer's first name, for the donate and share titles
+    var fuMounted = false;
+    var donateAskTracked = false;
+    var advanceTimer = null;
+
+    // Menu step 1 is sign; stages[i] is menu step i + 2.
+    function setMenuStep(step, state) {
+      var $label = $root.find('.ak-donate-step-' + step);
+      $label.toggleClass('active-step', state === 'active');
+      $label.find('.ak-step-number').toggleClass('hidden', state === 'complete');
+      $label.find('.ak-step-complete').toggleClass('hidden', state !== 'complete');
+      if (state === 'active') {
+        // show_share_tick() (afteraction-flow-shared.js) ticks the checked step.
+        $label.find('input[name="ak-donate-step"]').prop('checked', true);
+      }
+    }
+
+    function renderMenu() {
+      setMenuStep(1, 'complete');
+      stages.forEach(function(stage, i) {
+        var state = 'pending';
+        if (i < current || completed[stage]) {
+          state = 'complete';
+        } else if (i === current) {
+          state = 'active';
+        }
+        setMenuStep(i + 2, state);
+      });
+    }
+
+    function mountFundraiseUp() {
+      if (fuMounted) {
+        return;
+      }
+      fuMounted = true;
+      var container = $root.find('.donate-container .fundraiseup-buttons')[0];
+      var skeleton = $(container).find('.fu-skeleton')[0];
+      var r = new URLSearchParams(window.location.search).get('r');
+      // FundraiseUp swaps this hidden link for its embedded form iframe; it
+      // picks up links added after page load.
+      var link = document.createElement('a');
+      link.setAttribute('href', FU_CAMPAIGNS[r] || FU_DEFAULT_CAMPAIGN);
+      link.style.display = 'none';
+      var observer = new MutationObserver(function(mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          for (var j = 0; j < mutations[i].addedNodes.length; j++) {
+            if (mutations[i].addedNodes[j].nodeName === 'IFRAME') {
+              skeleton.style.display = 'none';
+              observer.disconnect();
+              return;
+            }
+          }
+        }
+      });
+      observer.observe(container, { childList: true, subtree: true });
+      container.insertBefore(link, skeleton);
+    }
+
+    function enterDonate() {
+      mountFundraiseUp();
+      if (!donateAskTracked) {
+        donateAskTracked = true;
+        ak_track('thanksflow_step1_fundraising_ask', { view_id: 'thanksflow_step1_fundraising_ask', step: 'donate_ask' });
+      }
+    }
+
+    function enterShare() {
+      $root.find('.afteraction-share-title-donated-named').toggle(donated && !!firstName);
+      $root.find('.afteraction-share-title-donated').toggle(donated && !firstName);
+      $root.find('.afteraction-share-title-named').toggle(!donated && !!firstName);
+      $root.find('.afteraction-share-title').toggle(!donated && !firstName);
+    }
+
+    function goTo(index) {
+      clearTimeout(advanceTimer);
+      current = index;
+      furthest = Math.max(furthest, index);
+      var stage = stages[index] || 'final';
+      $root.find('.donate-container').toggle(stage === 'donate');
+      $root.find('.share-container').toggle(stage === 'share');
+      $root.find('.post-share-container').toggle(stage === 'final');
+      if (stage === 'donate') {
+        enterDonate();
+      } else if (stage === 'share') {
+        enterShare();
+      }
+      renderMenu();
+      window.scrollTo(0, 0);
+    }
+
+    function next() {
+      if (current < stages.length) {
+        goTo(current + 1);
+      }
+    }
+
+    function onShared() {
+      if (stages[current] !== 'share') {
+        return;
+      }
+      completed.share = true;
+      renderMenu();
+      // Move on only when a donate step still follows; when share is the last
+      // stage the user stays here and can share again or pick "Find more ways".
+      if (stages[current + 1]) {
+        clearTimeout(advanceTimer);
+        advanceTimer = setTimeout(next, ADVANCE_AFTER_SHARE_MS);
+      }
+    }
+
+    function bindEvents() {
+      $root.on('click.akFlow', '.cant-donate', function(e) {
+        e.preventDefault();
+        ak_track('thanksflow_step1__donate_no', { step: 'donate_no' });
+        next();
+      });
+
+      $root.on('click.akFlow', '.find-ways-action', function(e) {
+        e.preventDefault();
+        ak_track('thanksflow_other', { step: 'other' });
+        next();
+      });
+
+      // Open Facebook in a popup so the flow page stays put (a share-first
+      // flow still has the donate step to come).
+      $root.on('click.akFlow', '.fb-share', function(e) {
+        e.preventDefault();
+        var width = 520;
+        var height = 350;
+        var top = (screen.height / 2) - (height / 2);
+        var left = (screen.width / 2) - (width / 2);
+        window.open(this.href, 'new-window-popup', 'top=' + top + ',left=' + left + ',toolbar=0,status=0,resizable=yes,scrollbars=yes,width=' + width + ',height=' + height);
+      });
+
+      $root.on('click.akFlow', '.afteraction-share-button, .bluesky-share, .copy-link-share', onShared);
+
+      // Menu dots jump back to a stage already reached.
+      $root.on('click.akFlow', '.ak-donate-step', function(e) {
+        e.preventDefault();
+        var step = parseInt($(this).find('input[name="ak-donate-step"]').val(), 10);
+        var index = step - 2;
+        if (index >= 0 && index <= furthest && index < stages.length) {
+          goTo(index);
+        }
+      });
+
+      // Checkout events, named and stepped as on the old flow donate page (#577).
+      if (window.FundraiseUp && typeof window.FundraiseUp.on === 'function') {
+        window.FundraiseUp.on('checkoutOpen', function() {
+          if (stages[current] === 'donate') {
+            ak_track('thanksflow_donate_checkout_open', { step: 'checkout_open' });
+          }
+        });
+        window.FundraiseUp.on('checkoutClose', function(details) {
+          if (stages[current] !== 'donate') {
+            return;
+          }
+          if (details && details.donation && details.donation.amount) {
+            donated = true;
+            completed.donate = true;
+            ak_track('thanksflow_donate_complete', { step: 'donated' });
+          } else {
+            ak_track('thanksflow_donate_checkout_closed', { step: 'checkout_closed' });
+          }
+          // As on the old donate page: closing checkout without donating counts
+          // as "not now" and moves on.
+          next();
+        });
+      }
+    }
+
+    function start(options) {
+      $root = $('#afteraction-flow-share');
+      if (active || !$root.length) {
+        return;
+      }
+      active = true;
+      if (options.skipDonate) {
+        stages = ['share'];
+      } else if (options.order === 'share-donate') {
+        stages = ['share', 'donate'];
+      } else {
+        stages = ['donate', 'share'];
+      }
+      $root.find('.ak-donate-step-3').toggleClass('hidden', stages.length < 2);
+      $root.find('.ak-donate-menu').toggleClass('tall', stages.length > 1);
+      firstName = $.trim(options.firstName || '');
+      $root.find('.flow-donate-title-named, .afteraction-share-title-named, .afteraction-share-title-donated-named')
+        .find('.actionFirstName').text(firstName);
+      $root.find('.flow-donate-title-named').toggle(!!firstName);
+      $root.find('.flow-donate-title').toggle(!firstName);
+      bindEvents();
+      $('#action-lead').hide();
+      $root.show();
+      goTo(0);
+    }
+
+    return {
+      start: start,
+      isActive: function() { return active; }
+    };
+  })(jQuery);
+
   jQuery(document).ready(function($){
     $('.email-share').on('click', function(e) {
       e.preventDefault();
@@ -266,34 +731,31 @@
       });
     });
 
+    // type=bl share link: ActionKit records a Bluesky share and redirects to
+    // Bluesky's composer with the page's share text (tweet= param, Twitter
+    // message, bluesky_text / tweet_text / twitter_text fields, else page title).
     $('.bluesky-share').on('click', function(e) {
       e.preventDefault();
       ak_track('thanksflow_share_bsk', { step: 'share' });
-      var initialShareURL = e.target.href + '&source=share-ak-thanksflow-bsk';
-			var newTab = window.open('', '_blank');
-      $.ajax({
-        method: 'GET',
-        url: initialShareURL,
-      }).done(function(shareURL) {
-        var blueskyShareURL = `https://bsky.app/intent/compose?text=${shareURL}`;
-        newTab.location.href = blueskyShareURL;
-      }).fail(function() {
-        var blueskyShareURL = `https://bsky.app/intent/compose?text=${window.location.href}`;
-        newTab.location.href = blueskyShareURL;
-      });
+      window.open(this.href, '_blank');
     });
 
+    // The three handlers below are for thanks.html; window.akFlow handles these
+    // clicks itself on action pages.
     $('#afteraction-flow-share .ak-donate-step-1').on('click', function(e) {
+      if (window.akFlow.isActive()) return;
       $('#afteraction-flow-share .share-container').show();
       $('#afteraction-flow-share .post-share-container').hide()
     });
 
     $('#afteraction-flow-share .ak-donate-step-2').on('click', function(e) {
+      if (window.akFlow.isActive()) return;
       $('#afteraction-flow-share .share-container').hide();
       $('#afteraction-flow-share .post-share-container').show()
     });
 
     $('.find-ways-action').on('click', function(e) {
+      if (window.akFlow.isActive()) return;
       $(`#afteraction-flow-share .ak-donate-step-1 input[name="ak-donate-step"]`).prop('checked', true);
       show_share_tick();
       $('#afteraction-flow-share .share-container').hide();
@@ -307,7 +769,7 @@
 			$(`#afteraction-flow-share .ak-donate-step-3 input[name="ak-donate-step"]`).prop('checked', true);
       show_share_tick();
       ak_track('thanksflow_more', { step: 'more' });
-      window.open('{% filter ak_text:"flow_final_step_link" %}https://350.org/get-involved{% endfilter %}', "_blank");
+      window.open('{% if page.custom_fields.flow_final_step_link %}{{ page.custom_fields.flow_final_step_link|escapejs }}{% else %}{% filter ak_text:"flow_final_step_link" %}https://350.org/get-involved{% endfilter %}{% endif %}', "_blank");
     });
 
     $('.fb-share').on('click', function(e) {

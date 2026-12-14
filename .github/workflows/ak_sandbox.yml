@@ -1,0 +1,34 @@
+name: "AK Sandbox assets"
+
+# SANDBOX ONLY - lives on the sandbox branch only, never merge into develop/master.
+# Uploads assets/ to s3://s3.350.org/ak-sandbox/ so the sandbox templateset
+# (which loads CSS/JS from cloudfront .../ak-sandbox/) shows styling experiments.
+
+on:
+  push:
+    branches:
+      - sandbox
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Upload 'assets/' to S3 (ak-sandbox)
+        run: aws s3 sync assets/ s3://s3.350.org/ak-sandbox/ --acl public-read
+
+      - name: Invalidate CloudFront cache (ak-sandbox only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id E1A2162YKWCD00 \
+            --paths "/ak-sandbox/*"

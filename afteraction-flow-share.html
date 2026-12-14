@@ -549,6 +549,16 @@
       var container = $root.find('.donate-container .fundraiseup-buttons')[0];
       var skeleton = $(container).find('.fu-skeleton')[0];
       var r = new URLSearchParams(window.location.search).get('r');
+      // Tag the donation as coming from this flow, as the old donate page did
+      // (?source=aa_[page ID]_thanksflow). FundraiseUp stores it with the
+      // donation, the FRU -> AK sync uses it, and the GTM donation trigger
+      // matches on it. The action is already submitted, so changing the
+      // source in the address here doesn't affect it.
+      try {
+        var flowUrl = new URL(window.location.href);
+        flowUrl.searchParams.set('source', 'aa_{{ page.id }}_thanksflow');
+        window.history.replaceState(window.history.state, '', flowUrl.toString());
+      } catch (err) {}
       // FundraiseUp swaps this hidden link for its embedded form iframe; it
       // picks up links added after page load.
       var link = document.createElement('a');

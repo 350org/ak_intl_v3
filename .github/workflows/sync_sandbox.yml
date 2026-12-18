@@ -6,8 +6,14 @@ name: "Sync sandbox"
 #    sandbox experiment, opens a PR into sandbox instead so someone can sort it out.
 #  - Manual run (Actions > Sync sandbox > Run workflow):
 #      merge = same as above
-#      reset = rebuild sandbox from master, keeping only "SANDBOX ONLY" commits
-#              (throws away all experiments)
+#      reset   = rebuild sandbox from master, keeping only "SANDBOX ONLY" commits
+#                (throws away all experiments)
+#      refresh = re-send files to ActionKit after merging a conflict PR into sandbox
+#  - ActionKit applies each pushed commit's own version of the files it changed, so a
+#    push that carries older master commits can roll sandbox files back in ActionKit
+#    even when Git is right. After every merge/reset this workflow adds one more commit
+#    that touches (toggles a trailing newline on) every template file those commits
+#    changed, so ActionKit ends up with the final versions.
 #  - Then redeploys assets/ to s3://s3.350.org/ak-sandbox/ (pushes made by this
 #    workflow don't trigger the sandbox branch's own asset workflow).
 
@@ -18,11 +24,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "merge = pull in latest master; reset = rebuild sandbox from master (drops experiments)"
+        description: "merge = pull in latest master; reset = rebuild sandbox from master (drops experiments); refresh = re-send files to ActionKit after merging a conflict PR"
         type: choice
         options:
           - merge
           - reset
+          - refresh
         default: merge
 
 permissions:
@@ -54,18 +61,50 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898198+github-actions[bot]@users.noreply.github.com"
           git fetch origin master sandbox
+          old=$(git rev-parse origin/sandbox)
+
+          # Touch every template file changed by the commits ActionKit is about to receive
+          # (old sandbox -> HEAD), so the last commit in the push carries the final content.
+          refresh_ak() {
+            local from="$1" base files
+            base=$(git merge-base "$from" HEAD)
+            files=$( { git log --name-only --format= "$base..HEAD"; git diff --name-only "$from" HEAD; } \
+              | sort -u | grep -Ev '^(\.github|assets)/' | grep -E '\.(html|txt)$' || true)
+            [ -n "$files" ] || return 0
+            for f in $files; do
+              [ -f "$f" ] || continue
+              if [ "$(tail -c 2 "$f" | od -An -tx1 | tr -d ' \n')" = "0a0a" ]; then
+                truncate -s -1 "$f"
+              else
+                printf '\n' >> "$f"
+              fi
+            done
+            git commit -qam "Sandbox sync: refresh ActionKit copies of files from this push" \
+              -m "$(echo "$files" | tr '\n' ' ')"
+          }
 
           if [ "$MODE" = "reset" ]; then
             keep=$(git log --reverse --no-merges --format=%H --grep='^SANDBOX ONLY' origin/master..origin/sandbox)
             git checkout -B sandbox origin/master
             for c in $keep; do git cherry-pick -x "$c"; done
-            git push --force-with-lease=sandbox:origin/sandbox origin sandbox
+            refresh_ak "$old"
+            git push --force-with-lease=sandbox:"$old" origin sandbox
             echo "pushed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git checkout -B sandbox origin/sandbox
+
+          if [ "$MODE" = "refresh" ]; then
+            # Run straight after merging a conflict PR: HEAD^1 is sandbox before that merge.
+            refresh_ak "$(git rev-parse HEAD^1)"
+            git push origin sandbox
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if git merge --no-edit origin/master; then
+            refresh_ak "$old"
             git push origin sandbox
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
@@ -74,7 +113,7 @@ jobs:
             git push origin "origin/master:refs/heads/${branch}"
             gh pr create --base sandbox --head "$branch" \
               --title "Sync master into sandbox (merge conflict)" \
-              --body "The latest master clashes with something on the sandbox branch, so it couldn't be merged automatically. Resolve the conflict here (keep the SANDBOX ONLY changes) and merge into sandbox."
+              --body "The latest master clashes with something on the sandbox branch, so it couldn't be merged automatically. Resolve the conflict here (keep the SANDBOX ONLY changes) and merge into sandbox. Then run Actions > Sync sandbox > Run workflow with mode **refresh**, so ActionKit gets the final versions of the files."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           fi
 

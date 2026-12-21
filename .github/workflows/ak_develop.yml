@@ -14,6 +14,11 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      # Commit subject (first line only) for the Slack message
+      - name: Get commit subject
+        id: commit
+        run: echo "subject=$(git log -1 --format=%s)" >> "$GITHUB_OUTPUT"
+
       # 2) Configure AWS Credentials
       # The AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_REGION must be set as GitHub Secrets in your repo
       - name: Configure AWS Credentials
@@ -51,7 +56,7 @@ jobs:
                   "fields": [
                     {
                       "type": "mrkdwn",
-                      "text": "*Successful execution:* <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|Execution #${{ github.run_id }} ${{ github.event.head_commit.message}}>"
+                      "text": ${{ toJSON(format('*Successful execution:* <{0}/{1}/actions/runs/{2}|Execution #{2} {3}>', github.server_url, github.repository, github.run_id, steps.commit.outputs.subject)) }}
                     },
                     {
                       "type": "mrkdwn",

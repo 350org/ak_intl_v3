@@ -44,13 +44,25 @@
 	<script justification="Simple Analytics events queue + unified ak_track event helper">
 		window.sa_event = window.sa_event || function () { var a = [].slice.call(arguments); window.sa_event.q ? window.sa_event.q.push(a) : window.sa_event.q = [a]; };
 		// Push an ak_track event to the GTM dataLayer; GTM sends it to GA4 as scrolling_signup.
-		// Also fires Simple Analytics. Pass gaParams to override the default { click_id: name }.
+		// Also fires Simple Analytics (with step / page_name as metadata). Pass gaParams to override the default { click_id: name }.
+		// Optional gaParams.step / gaParams.page_name (or window.akTrackDefaults, set on flow pages only)
+		// are sent as ak_step / ak_page_name. Both keys are always pushed (undefined when not set) so a value
+		// from an earlier push can't carry over in GTM's data layer; GA4 drops undefined parameters.
 		function ak_track(name, gaParams) {
-			var p = gaParams || { click_id: name };
+			var p = gaParams || {};
+			var d = window.akTrackDefaults || {};
+			var clickId = (p.click_id || p.view_id) ? p.click_id : name;
+			var evt = { event: 'ak_track', ak_event_name: 'scrolling_signup',
+			            ak_click_id: clickId, ak_view_id: p.view_id,
+			            ak_step: p.step || d.step || undefined,
+			            ak_page_name: p.page_name || d.page_name || undefined };
 			window.dataLayer = window.dataLayer || [];
-			dataLayer.push({ event: 'ak_track', ak_event_name: 'scrolling_signup',
-			                 ak_click_id: p.click_id, ak_view_id: p.view_id });
-			if (typeof sa_event !== 'undefined') sa_event(name);
+			dataLayer.push(evt);
+			// Send the same step / page name to Simple Analytics as metadata (only keys that are set).
+			var saMeta = {};
+			if (evt.ak_step) saMeta.step = evt.ak_step;
+			if (evt.ak_page_name) saMeta.page_name = evt.ak_page_name;
+			if (typeof sa_event !== 'undefined') sa_event(name, saMeta);
 		}
 	</script>
 
@@ -348,6 +360,25 @@
 
 	{% if page.custom_fields.page_custom_header_code %}
 	{% include_tmpl page.custom_fields.page_custom_header_code %}
+	{% endif %}
+
+	{% comment %}
+	The after-action flow embeds the FundraiseUp form on the action page, so on a
+	non-English page it should follow the page's language rather than the browser's.
+	FundraiseUp reads window._lang and wants its own codes (fr-FR, pt-BR, zh-CN, ko);
+	languages it doesn't support are left to the browser, as before. English pages
+	and every other page are untouched. The language must also be enabled in
+	FundraiseUp (Settings > Localization), or it falls back to the account default.
+	{% endcomment %}
+	{% if page.custom_fields.after_action_next_step == "flow" and page.lang.iso_code and page.lang.iso_code != "en" %}
+		{% with iso=page.lang.iso_code %}
+		{% if iso == "fr" %}<script>window._lang = 'fr-FR';</script>
+		{% elif iso == "pt" %}<script>window._lang = 'pt-BR';</script>
+		{% elif iso == "zh" %}<script>window._lang = 'zh-CN';</script>
+		{% elif iso == "kr" or iso == "ko" %}<script>window._lang = 'ko';</script>
+		{% elif iso in "ar,da,de,es,fi,he,hu,it,ja,nl,no,pl,ru,sv"|split:"," %}<script>window._lang = '{{ iso }}';</script>
+		{% endif %}
+		{% endwith %}
 	{% endif %}
 
 	<!-- FundraiseUp Base Code -->

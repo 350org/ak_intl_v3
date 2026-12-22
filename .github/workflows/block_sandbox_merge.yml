@@ -1,0 +1,41 @@
+name: "Block sandbox merges"
+
+# Stops sandbox experiments reaching develop/master by accident.
+# Make the "block-sandbox-merge" job a required status check on develop and master
+# (Settings > Branches > edit rule > Require status checks to pass).
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+
+jobs:
+  block-sandbox-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail PRs from the sandbox branch
+        if: github.head_ref == 'sandbox'
+        run: |
+          echo "::error::The sandbox branch must never be merged into develop or master. Copy the experiment onto a feature branch made from develop instead."
+          exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail PRs that carry sandbox-only changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git log --format=%s "$BASE..$HEAD" | grep -q '^SANDBOX ONLY'; then
+            echo "::error::This PR contains a 'SANDBOX ONLY' commit. Rebuild the branch from develop and copy over just the experiment."
+            exit 1
+          fi
+          if git diff "$BASE...$HEAD" | grep -q '^+.*cloudfront\.net/ak-sandbox/'; then
+            echo "::error::This PR points assets at ak-sandbox. That's sandbox-only setup and mustn't be released."
+            exit 1
+          fi
+          echo "No sandbox changes found."

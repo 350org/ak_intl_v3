@@ -7,7 +7,7 @@
 	<!-- Usercentrics snippet -->
 	{% include "./350_cookie_banner.html" %}
 
-	{% if page.custom_fields.page_disable_gtm != 'Y' %}
+	{% if False %}{# SANDBOX ONLY: GTM always off #}
 	<!-- Google Tag Manager -->
 	<script justification="Include Google Tag Manager">
 		(function (w, d, s, l, i) {
@@ -192,7 +192,7 @@
 	TODO: Testing master push
 	-->
 
-	<link rel='stylesheet' id='baseline-css' href='https://dbqvwi2zcv14h.cloudfront.net/ak/ak-v3.css'
+	<link rel='stylesheet' id='baseline-css' href='https://dbqvwi2zcv14h.cloudfront.net/ak-sandbox/ak-v3.css'
 		type='text/css' media='screen' />
 	<link rel='stylesheet' href='https://dbqvwi2zcv14h.cloudfront.net/ak/custom.css' type='text/css' media='screen' />
 
@@ -202,7 +202,7 @@
 	{% endif %}
 
 	{% if page.lang.is_rtl %}
-	<link rel='stylesheet' id='baseline-rtl-css' href='https://dbqvwi2zcv14h.cloudfront.net/ak/ak-v3-rtl.css'
+	<link rel='stylesheet' id='baseline-rtl-css' href='https://dbqvwi2zcv14h.cloudfront.net/ak-sandbox/ak-v3-rtl.css'
 		type='text/css' media='all' />
 	{% endif %}
 
@@ -440,7 +440,7 @@ class="ak-pagetype-{{ filename|split:'.'|nth:0 }} {{ page.type }} {{page.lang.is
 		</style>
 	{% endif %}
 
-	{% if page.custom_fields.page_disable_gtm != 'Y' %}
+	{% if False %}{# SANDBOX ONLY: GTM always off #}
 	<!-- Google Tag Manager (noscript) -->
 	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K5CC87Q7" height="0" width="0"
 			style="display:none;visibility:hidden"></iframe></noscript>
@@ -574,7 +574,7 @@ class="ak-pagetype-{{ filename|split:'.'|nth:0 }} {{ page.type }} {{page.lang.is
 	</footer>
 	{% endif %}
 
-	<script justification="Include custom JavaScript" src="https://dbqvwi2zcv14h.cloudfront.net/ak/ak-v3.js"></script>
+	<script justification="Include custom JavaScript" src="https://dbqvwi2zcv14h.cloudfront.net/ak-sandbox/ak-v3.js"></script>
 	<script justification="Add variable for embedded AK forms">
 		// JS variable used by crossdomain script to determain folloup url for embedded ak forms
 		var akFollowupPage = "{{ page.followup.url }}";
@@ -718,3 +718,4 @@ class="ak-pagetype-{{ filename|split:'.'|nth:0 }} {{ page.type }} {{page.lang.is
 	</body>
 
 </html><!-- one more test for cache awesomeness -->
+{# SANDBOX ONLY: templateset 723 #}

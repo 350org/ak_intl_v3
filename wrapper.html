@@ -44,7 +44,7 @@
 	<script justification="Simple Analytics events queue + unified ak_track event helper">
 		window.sa_event = window.sa_event || function () { var a = [].slice.call(arguments); window.sa_event.q ? window.sa_event.q.push(a) : window.sa_event.q = [a]; };
 		// Push an ak_track event to the GTM dataLayer; GTM sends it to GA4 as scrolling_signup.
-		// Also fires Simple Analytics. Pass gaParams to override the default { click_id: name }.
+		// Also fires Simple Analytics (with step / page_name as metadata). Pass gaParams to override the default { click_id: name }.
 		// Optional gaParams.step / gaParams.page_name (or window.akTrackDefaults, set on flow pages only)
 		// are sent as ak_step / ak_page_name. Both keys are always pushed (undefined when not set) so a value
 		// from an earlier push can't carry over in GTM's data layer; GA4 drops undefined parameters.
@@ -58,7 +58,11 @@
 			            ak_page_name: p.page_name || d.page_name || undefined };
 			window.dataLayer = window.dataLayer || [];
 			dataLayer.push(evt);
-			if (typeof sa_event !== 'undefined') sa_event(name);
+			// Send the same step / page name to Simple Analytics as metadata (only keys that are set).
+			var saMeta = {};
+			if (evt.ak_step) saMeta.step = evt.ak_step;
+			if (evt.ak_page_name) saMeta.page_name = evt.ak_page_name;
+			if (typeof sa_event !== 'undefined') sa_event(name, saMeta);
 		}
 	</script>
 
